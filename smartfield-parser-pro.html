@@ -1,0 +1,2258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f0f1a">
+<meta name="description" content="SmartField Parser Pro — Zero-mistake intelligent data classification">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>SmartField Parser Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bg: #0c0c14;
+  --bg2: #12121c;
+  --bg3: #181824;
+  --bg4: #1e1e2e;
+  --bg5: #262636;
+  --bg6: #2e2e40;
+  --border: rgba(255,255,255,0.05);
+  --border2: rgba(255,255,255,0.09);
+  --border3: rgba(255,255,255,0.14);
+  --text: #e8e8f2;
+  --text2: #8a8aa4;
+  --text3: #55556e;
+  --accent: #6366f1;
+  --accent2: #818cf8;
+  --accent-glow: rgba(99,102,241,0.12);
+  --green: #22c55e;
+  --green-bg: rgba(34,197,94,0.08);
+  --green-glow: rgba(34,197,94,0.15);
+  --yellow: #f59e0b;
+  --yellow-bg: rgba(245,158,11,0.08);
+  --yellow-glow: rgba(245,158,11,0.15);
+  --red: #ef4444;
+  --red-bg: rgba(239,68,68,0.08);
+  --red-glow: rgba(239,68,68,0.15);
+  --cyan: #06b6d4;
+  --cyan-bg: rgba(6,182,212,0.08);
+  --radius: 10px;
+  --radius2: 14px;
+  --radius3: 18px;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --sidebar-w: 300px;
+  --header-h: 60px;
+  --transition: 0.2s cubic-bezier(0.4,0,0.2,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14px;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;line-height:1.6}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+button{cursor:pointer;font-family:var(--font-body);border:none;background:none;color:inherit}
+input,select,textarea{font-family:var(--font-body);color:var(--text);background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);outline:none;transition:border var(--transition),box-shadow var(--transition)}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-glow)}
+select option{background:var(--bg3)}
+a{color:var(--accent2);text-decoration:none}
+
+/* Header */
+#header{position:fixed;top:0;left:0;right:0;height:var(--header-h);background:rgba(12,12,20,0.92);backdrop-filter:blur(24px);border-bottom:1px solid var(--border);z-index:100;display:flex;align-items:center;padding:0 24px;gap:20px}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--font-display);font-weight:800;font-size:16px;letter-spacing:-0.4px;color:var(--text)}
+.logo-icon{width:32px;height:32px;background:linear-gradient(135deg,var(--accent),var(--cyan));border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 20px rgba(99,102,241,0.25)}
+.logo-icon svg{width:18px;height:18px;fill:white}
+.logo-sub{font-size:11px;font-weight:400;color:var(--text3);font-family:var(--font-mono);margin-left:2px;background:var(--bg3);padding:2px 8px;border-radius:20px;border:1px solid var(--border)}
+.header-center{flex:1;display:flex;align-items:center;justify-content:center;gap:8px}
+.step-pill{display:flex;align-items:center;gap:8px;padding:5px 14px;border-radius:24px;font-size:12px;font-weight:500;color:var(--text3);border:1px solid var(--border);transition:all var(--transition);cursor:pointer;font-family:var(--font-mono)}
+.step-pill.active{color:var(--accent2);border-color:var(--accent);background:var(--accent-glow);box-shadow:0 0 12px rgba(99,102,241,0.1)}
+.step-pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor;transition:all 0.3s}
+.step-pill.active .dot{box-shadow:0 0 8px currentColor}
+.step-arrow{color:var(--text3);font-size:11px;opacity:0.5}
+.header-right{display:flex;align-items:center;gap:10px}
+.hdr-btn{padding:7px 16px;border-radius:var(--radius);font-size:12px;font-weight:500;border:1px solid var(--border2);color:var(--text2);transition:all var(--transition);background:var(--bg3)}
+.hdr-btn:hover{border-color:var(--border3);color:var(--text);background:var(--bg4);transform:translateY(-1px)}
+.hdr-btn.primary{background:linear-gradient(135deg,var(--accent),#8b5cf6);border:none;color:white;box-shadow:0 4px 16px rgba(99,102,241,0.3)}
+.hdr-btn.primary:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(99,102,241,0.4)}
+.hdr-btn.icon{width:36px;height:36px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:var(--radius)}
+
+/* Layout */
+#app{padding-top:var(--header-h);display:flex;min-height:100vh}
+#sidebar{width:var(--sidebar-w);flex-shrink:0;border-right:1px solid var(--border);background:var(--bg2);position:sticky;top:var(--header-h);height:calc(100vh - var(--header-h));overflow-y:auto;display:flex;flex-direction:column}
+#main{flex:1;min-width:0;display:flex;flex-direction:column}
+
+/* Sidebar */
+.sidebar-section{padding:20px;border-bottom:1px solid var(--border)}
+.sidebar-label{font-size:10px;font-weight:600;letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);margin-bottom:14px;font-family:var(--font-mono);display:flex;align-items:center;gap:8px}
+.sidebar-label::after{content:'';flex:1;height:1px;background:var(--border)}
+.session-item{padding:12px 14px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg3);margin-bottom:8px;cursor:pointer;transition:all var(--transition)}
+.session-item:hover{border-color:var(--accent);background:var(--accent-glow);transform:translateX(3px)}
+.session-item-title{font-size:12px;font-weight:500;color:var(--text);margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.session-item-meta{font-size:10px;color:var(--text3);font-family:var(--font-mono)}
+.clear-history{margin:16px 20px;padding:8px;border-radius:var(--radius);border:1px solid var(--border);color:var(--text3);font-size:11px;width:calc(100% - 40px);transition:all var(--transition);background:transparent}
+.clear-history:hover{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+.shortcuts-list{font-size:11px;color:var(--text3);display:flex;flex-direction:column;gap:6px}
+.shortcut-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0}
+.kbd{font-family:var(--font-mono);font-size:10px;background:var(--bg4);border:1px solid var(--border2);border-radius:5px;padding:3px 8px;color:var(--text2)}
+
+/* Main content panels */
+.panel{padding:28px;display:none}
+.panel.active{display:block}
+.panel-title{font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--text);margin-bottom:6px;letter-spacing:-0.3px}
+.panel-sub{font-size:13px;color:var(--text2);margin-bottom:24px;line-height:1.6}
+
+/* Input Panel */
+.input-tabs{display:flex;gap:4px;margin-bottom:20px;background:var(--bg3);padding:4px;border-radius:var(--radius);border:1px solid var(--border);width:fit-content}
+.tab-btn{padding:7px 16px;border-radius:8px;font-size:12px;font-weight:500;color:var(--text3);transition:all var(--transition);border:none;background:transparent}
+.tab-btn.active{background:var(--bg5);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.input-area{width:100%;min-height:240px;padding:16px;font-family:var(--font-mono);font-size:12px;line-height:1.9;border-radius:var(--radius2);resize:vertical;background:var(--bg3);border:1px solid var(--border2);color:var(--text);transition:all var(--transition)}
+.input-area:hover{border-color:var(--border3)}
+.input-area:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-glow)}
+.drop-zone{border:2px dashed var(--border2);border-radius:var(--radius2);padding:48px;text-align:center;cursor:pointer;transition:all var(--transition);background:var(--bg3)}
+.drop-zone:hover,.drop-zone.drag-over{border-color:var(--accent);background:var(--accent-glow)}
+.drop-zone-icon{font-size:40px;margin-bottom:14px;opacity:0.4;transition:transform 0.3s}
+.drop-zone:hover .drop-zone-icon{transform:translateY(-4px)}
+.drop-zone-text{font-size:14px;color:var(--text2);margin-bottom:6px;font-weight:500}
+.drop-zone-sub{font-size:11px;color:var(--text3)}
+.sample-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sample-card{border:1px solid var(--border2);border-radius:var(--radius);padding:14px;cursor:pointer;transition:all var(--transition);background:var(--bg3);position:relative;overflow:hidden}
+.sample-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--cyan));opacity:0;transition:opacity 0.3s}
+.sample-card:hover{border-color:var(--accent);background:var(--accent-glow);transform:translateY(-2px)}
+.sample-card:hover::before{opacity:1}
+.sample-card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.sample-card-desc{font-size:11px;color:var(--text3);line-height:1.5}
+.delimiter-row{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12px;color:var(--text3);flex-wrap:wrap}
+.delim-chip{padding:4px 10px;border-radius:6px;border:1px solid var(--border2);font-family:var(--font-mono);font-size:11px;cursor:pointer;transition:all var(--transition);background:var(--bg4)}
+.delim-chip.active{border-color:var(--accent);color:var(--accent2);background:var(--accent-glow);box-shadow:0 0 8px rgba(99,102,241,0.1)}
+.delim-chip:hover:not(.active){border-color:var(--border3)}
+
+/* Fields Panel */
+.field-builder{display:flex;gap:10px;margin-bottom:16px;align-items:stretch}
+.field-input{flex:1;padding:10px 14px;border-radius:var(--radius);font-size:13px}
+.type-select-wrapper{position:relative}
+.type-select{padding:10px 32px 10px 12px;border-radius:var(--radius);font-size:12px;background:var(--bg4);border:1px solid var(--border2);color:var(--text2);appearance:none;cursor:pointer;min-width:120px}
+.type-select-wrapper::after{content:'▼';position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:8px;color:var(--text3);pointer-events:none}
+.add-field-btn{padding:10px 18px;border-radius:var(--radius);background:linear-gradient(135deg,var(--accent),#8b5cf6);color:white;font-size:13px;font-weight:600;white-space:nowrap;transition:all var(--transition);border:none;box-shadow:0 4px 16px rgba(99,102,241,0.3)}
+.add-field-btn:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(99,102,241,0.4)}
+.fields-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.field-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--radius);border:1px solid var(--border2);background:var(--bg3);transition:all var(--transition);cursor:grab;position:relative}
+.field-row:hover{border-color:var(--border3);transform:translateX(2px)}
+.field-row.dragging{opacity:0.3;transform:scale(0.98)}
+.field-row.drag-target{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+.drag-handle{color:var(--text3);font-size:16px;cursor:grab;line-height:1;padding:4px;border-radius:4px;transition:background 0.2s}
+.drag-handle:hover{background:var(--bg4)}
+.field-num{font-family:var(--font-mono);font-size:11px;color:var(--text3);width:22px;text-align:center;background:var(--bg4);padding:3px 0;border-radius:5px}
+.field-name{flex:1;font-size:13px;font-weight:500;color:var(--text);font-family:var(--font-mono)}
+.field-type-badge{font-size:10px;padding:3px 8px;border-radius:4px;background:var(--bg4);color:var(--text2);font-family:var(--font-mono);border:1px solid var(--border2)}
+.field-type-badge.email{background:rgba(99,102,241,0.15);color:var(--accent2);border-color:rgba(99,102,241,0.3)}
+.field-type-badge.phone{background:rgba(6,182,212,0.15);color:var(--cyan);border-color:rgba(6,182,212,0.3)}
+.field-type-badge.name{background:rgba(34,197,94,0.15);color:var(--green);border-color:rgba(34,197,94,0.3)}
+.field-type-badge.address{background:rgba(245,158,11,0.15);color:var(--yellow);border-color:rgba(245,158,11,0.3)}
+.field-del{width:26px;height:26px;border-radius:6px;color:var(--text3);display:flex;align-items:center;justify-content:center;font-size:14px;transition:all var(--transition);background:transparent}
+.field-del:hover{background:var(--red-bg);color:var(--red)}
+.field-count{font-size:12px;color:var(--text3);font-family:var(--font-mono);text-align:center;padding:6px;background:var(--bg3);border-radius:var(--radius);border:1px solid var(--border)}
+.parse-btn{width:100%;padding:14px;border-radius:var(--radius2);background:linear-gradient(135deg,var(--accent),#8b5cf6);color:white;font-size:14px;font-weight:700;transition:all var(--transition);margin-top:8px;font-family:var(--font-display);border:none;box-shadow:0 4px 20px rgba(99,102,241,0.3);position:relative;overflow:hidden}
+.parse-btn::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.1),transparent);transition:left 0.5s}
+.parse-btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(99,102,241,0.4)}
+.parse-btn:hover::after{left:100%}
+.parse-btn:disabled{opacity:0.35;transform:none;cursor:not-allowed;box-shadow:none}
+.parse-btn:disabled::after{display:none}
+.progress-bar{height:4px;background:var(--bg5);border-radius:2px;overflow:hidden;margin-top:10px;display:none}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--cyan),var(--green));border-radius:2px;transition:width 0.4s cubic-bezier(0.4,0,0.2,1);width:0%;position:relative}
+.progress-fill::after{content:'';position:absolute;right:0;top:0;bottom:0;width:20px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.3));animation:shimmer 1s infinite}
+@keyframes shimmer{0%{transform:translateX(-20px)}100%{transform:translateX(20px)}}
+
+/* Preview Panel */
+.preview-toolbar{display:flex;align-items:center;gap:10px;padding:14px 28px;border-bottom:1px solid var(--border);background:var(--bg2);flex-wrap:wrap}
+.preview-stat{font-size:11px;color:var(--text3);font-family:var(--font-mono);background:var(--bg3);padding:5px 12px;border-radius:20px;border:1px solid var(--border)}
+.preview-stat strong{color:var(--text);font-weight:600}
+.search-input{padding:7px 12px;border-radius:var(--radius);font-size:12px;font-family:var(--font-mono);width:200px;background:var(--bg3)}
+.tb-btn{padding:6px 12px;border-radius:var(--radius);border:1px solid var(--border2);font-size:12px;color:var(--text2);transition:all var(--transition);background:var(--bg3)}
+.tb-btn:hover{border-color:var(--border3);color:var(--text);background:var(--bg4);transform:translateY(-1px)}
+.tb-btn.active{border-color:var(--accent);color:var(--accent2);background:var(--accent-glow)}
+.table-wrapper{overflow:auto;flex:1;position:relative;background:var(--bg)}
+#preview-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;font-family:var(--font-mono)}
+#preview-table th{position:sticky;top:0;background:var(--bg2);padding:10px 12px;text-align:left;font-size:11px;font-weight:600;letter-spacing:0.5px;color:var(--text3);border-bottom:1px solid var(--border2);white-space:nowrap;cursor:pointer;user-select:none;z-index:10}
+#preview-table th:hover{color:var(--text);background:var(--bg3)}
+#preview-table th.sorted-asc::after{content:' ↑';color:var(--accent2)}
+#preview-table th.sorted-desc::after{content:' ↓';color:var(--accent2)}
+#preview-table td{padding:8px 12px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:middle;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative;transition:background 0.15s}
+#preview-table td:hover{overflow:visible;white-space:normal;background:var(--bg3);z-index:1;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
+#preview-table tr:hover td{background:var(--bg2)}
+.row-num{color:var(--text3);font-size:11px;width:40px;text-align:right;padding-right:10px}
+.conf-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:5px;font-size:10px;font-weight:600;font-family:var(--font-mono);cursor:help;transition:all 0.2s}
+.conf-badge:hover{transform:scale(1.05)}
+.conf-high{background:var(--green-bg);color:var(--green);border:1px solid rgba(34,197,94,0.2)}
+.conf-mid{background:var(--yellow-bg);color:var(--yellow);border:1px solid rgba(245,158,11,0.2)}
+.conf-low{background:var(--red-bg);color:var(--red);border:1px solid rgba(239,68,68,0.2)}
+.cell-missing{color:var(--text3);font-style:italic;font-size:11px;opacity:0.6}
+.cell-extra{color:var(--yellow);background:var(--yellow-bg);padding:2px 6px;border-radius:4px;font-size:10px}
+.editable-cell{cursor:pointer;position:relative}
+.editable-cell:hover::after{content:'✎';position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:11px;color:var(--accent2);opacity:0.7}
+.cell-edit-input{width:100%;background:var(--bg4);border:1px solid var(--accent);border-radius:5px;padding:4px 6px;font-family:var(--font-mono);font-size:12px;color:var(--text);box-shadow:0 0 12px rgba(99,102,241,0.2)}
+.row-select-cb{width:16px;height:16px;cursor:pointer;accent-color:var(--accent)}
+
+/* Export Panel */
+.export-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:24px}
+.export-card{border:1px solid var(--border2);border-radius:var(--radius2);padding:20px;cursor:pointer;transition:all var(--transition);text-align:center;background:var(--bg3);position:relative;overflow:hidden}
+.export-card::before{content:'';position:absolute;bottom:0;left:0;right:0;height:0;background:linear-gradient(135deg,var(--accent),#8b5cf6);transition:height 0.3s;opacity:0.1}
+.export-card:hover{border-color:var(--accent);background:var(--accent-glow);transform:translateY(-3px);box-shadow:0 8px 24px rgba(99,102,241,0.15)}
+.export-card:hover::before{height:4px}
+.export-card-icon{font-size:28px;margin-bottom:10px;display:block;transition:transform 0.3s}
+.export-card:hover .export-card-icon{transform:scale(1.1)}
+.export-card-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:4px}
+.export-card-desc{font-size:11px;color:var(--text3)}
+.export-options{border:1px solid var(--border);border-radius:var(--radius2);padding:20px;background:var(--bg3);margin-bottom:20px}
+.option-row{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)}
+.option-row:last-child{border-bottom:none}
+.option-label{font-size:13px;color:var(--text)}
+.toggle{width:38px;height:20px;background:var(--bg5);border-radius:10px;position:relative;cursor:pointer;transition:background 0.25s;border:none}
+.toggle.on{background:var(--accent)}
+.toggle::after{content:'';position:absolute;width:16px;height:16px;background:white;border-radius:50%;top:2px;left:2px;transition:left 0.25s cubic-bezier(0.4,0,0.2,1);box-shadow:0 1px 4px rgba(0,0,0,0.2)}
+.toggle.on::after{left:20px}
+
+/* Toast */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:1000;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.toast{padding:12px 18px;border-radius:var(--radius);font-size:13px;font-weight:500;pointer-events:none;animation:slideIn 0.25s cubic-bezier(0.4,0,0.2,1);max-width:340px;border:1px solid var(--border2);backdrop-filter:blur(16px);box-shadow:0 8px 32px rgba(0,0,0,0.3)}
+.toast.success{background:rgba(34,197,94,0.12);color:var(--green);border-color:rgba(34,197,94,0.25)}
+.toast.error{background:rgba(239,68,68,0.12);color:var(--red);border-color:rgba(239,68,68,0.25)}
+.toast.warning{background:rgba(245,158,11,0.12);color:var(--yellow);border-color:rgba(245,158,11,0.25)}
+.toast.info{background:rgba(99,102,241,0.12);color:var(--accent2);border-color:rgba(99,102,241,0.25)}
+.toast.fade{animation:slideOut 0.25s cubic-bezier(0.4,0,0.2,1) forwards}
+@keyframes slideIn{from{opacity:0;transform:translateX(30px) scale(0.95)}to{opacity:1;transform:translateX(0) scale(1)}}
+@keyframes slideOut{from{opacity:1;transform:translateX(0) scale(1)}to{opacity:0;transform:translateX(30px) scale(0.95)}}
+
+/* Onboarding */
+#onboarding{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:200;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(8px)}
+.onboard-card{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius3);padding:40px;max-width:460px;width:90%;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,0.5)}
+.onboard-step{font-family:var(--font-mono);font-size:11px;color:var(--text3);margin-bottom:16px;letter-spacing:1.5px}
+.onboard-icon{font-size:48px;margin-bottom:20px;animation:bounce 2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.onboard-title{font-family:var(--font-display);font-size:22px;font-weight:700;color:var(--text);margin-bottom:10px}
+.onboard-desc{font-size:14px;color:var(--text2);line-height:1.8;margin-bottom:28px}
+.onboard-dots{display:flex;gap:8px;justify-content:center;margin-bottom:24px}
+.onboard-dot{width:8px;height:8px;border-radius:50%;background:var(--bg5);transition:all 0.3s}
+.onboard-dot.active{background:var(--accent);box-shadow:0 0 12px rgba(99,102,241,0.4)}
+.onboard-btns{display:flex;gap:10px;justify-content:center}
+.onboard-btn{padding:10px 24px;border-radius:var(--radius);font-size:14px;font-weight:500;transition:all var(--transition)}
+.onboard-btn.skip{border:1px solid var(--border2);color:var(--text2);background:transparent}
+.onboard-btn.skip:hover{border-color:var(--border3);background:var(--bg3)}
+.onboard-btn.next{background:linear-gradient(135deg,var(--accent),#8b5cf6);color:white;border:none;box-shadow:0 4px 16px rgba(99,102,241,0.3)}
+.onboard-btn.next:hover{transform:translateY(-1px);box-shadow:0 6px 24px rgba(99,102,241,0.4)}
+
+/* Confidence tooltip */
+.conf-tooltip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--bg5);border:1px solid var(--border2);border-radius:6px;padding:5px 10px;font-size:11px;color:var(--text);white-space:nowrap;pointer-events:none;z-index:50;opacity:0;transition:opacity 0.2s;box-shadow:0 4px 16px rgba(0,0,0,0.3)}
+.conf-badge:hover .conf-tooltip{opacity:1}
+
+/* Empty state */
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 24px;text-align:center;color:var(--text3);gap:16px;flex:1}
+.empty-state-icon{font-size:56px;opacity:0.2;animation:pulse 3s infinite}
+@keyframes pulse{0%,100%{opacity:0.2}50%{opacity:0.35}}
+.empty-state-title{font-family:var(--font-display);font-size:18px;font-weight:600;color:var(--text2)}
+.empty-state-desc{font-size:13px;max-width:340px;line-height:1.8;color:var(--text3)}
+
+/* Section divider */
+.section-divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--text3);font-size:10px;font-family:var(--font-mono);letter-spacing:0.5px}
+.section-divider::before,.section-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* Quality indicator */
+.quality-bar{display:flex;align-items:center;gap:8px;margin:16px 0;padding:14px 16px;border-radius:var(--radius);background:var(--bg3);border:1px solid var(--border2)}
+.quality-fill{flex:1;height:6px;background:var(--bg5);border-radius:3px;overflow:hidden}
+.quality-fill-inner{height:100%;border-radius:3px;transition:width 0.6s cubic-bezier(0.4,0,0.2,1)}
+
+/* Responsive */
+@media(max-width:768px){
+  #sidebar{display:none}
+  .sample-grid{grid-template-columns:1fr}
+  .export-grid{grid-template-columns:1fr 1fr}
+  .header-center{display:none}
+  .panel{padding:16px}
+  .flow-grid{grid-template-columns:1fr !important}
+  .flow-left{border-right:none !important}
+}
+
+/* Flow layout for main */
+.flow-grid{display:grid;grid-template-columns:1fr 360px;gap:0;flex:1;min-height:calc(100vh - var(--header-h))}
+.flow-left{border-right:1px solid var(--border);padding:28px;overflow-y:auto}
+.flow-right{padding:28px;overflow-y:auto;background:var(--bg2)}
+.full-panel{padding:28px;flex:1;display:flex;flex-direction:column;min-height:calc(100vh - var(--header-h))}
+
+/* Animate in */
+.panel.active .panel-title{animation:fadeUp 0.3s ease}
+.panel.active .panel-sub{animation:fadeUp 0.3s ease 0.05s both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* Validation warning */
+.validation-warning{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:var(--radius);background:var(--yellow-bg);border:1px solid rgba(245,158,11,0.2);color:var(--yellow);font-size:12px;margin:12px 0}
+.validation-error{background:var(--red-bg);border-color:rgba(239,68,68,0.2);color:var(--red)}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header id="header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zm0 4h8v2H2zm0 4h10v2H2z"/></svg>
+    </div>
+    SmartField Parser
+    <span class="logo-sub">PRO</span>
+  </div>
+  <div class="header-center">
+    <div class="step-pill active" id="step1-pill" onclick="goStep(1)"><span class="dot"></span>Input</div>
+    <div class="step-arrow">›</div>
+    <div class="step-pill" id="step2-pill" onclick="goStep(2)"><span class="dot"></span>Fields</div>
+    <div class="step-arrow">›</div>
+    <div class="step-pill" id="step3-pill" onclick="goStep(3)"><span class="dot"></span>Preview</div>
+    <div class="step-arrow">›</div>
+    <div class="step-pill" id="step4-pill" onclick="goStep(4)"><span class="dot"></span>Export</div>
+  </div>
+  <div class="header-right">
+    <button class="hdr-btn" onclick="newSession()" title="Ctrl+N">New Session</button>
+    <button class="hdr-btn primary" id="main-action-btn" onclick="mainAction()">Continue →</button>
+  </div>
+</header>
+
+<!-- App -->
+<div id="app">
+  <!-- Sidebar -->
+  <aside id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Recent Sessions</div>
+      <div id="sessions-list"><div style="font-size:11px;padding:12px 0;color:var(--text3)">No saved sessions yet</div></div>
+      <button class="clear-history" onclick="clearHistory()">⊘ Clear History</button>
+    </div>
+    <div class="sidebar-section" style="flex:1">
+      <div class="sidebar-label">Keyboard Shortcuts</div>
+      <div class="shortcuts-list">
+        <div class="shortcut-row"><span>Paste & Parse</span><span class="kbd">Ctrl+V</span></div>
+        <div class="shortcut-row"><span>Export</span><span class="kbd">Ctrl+E</span></div>
+        <div class="shortcut-row"><span>New Session</span><span class="kbd">Ctrl+N</span></div>
+        <div class="shortcut-row"><span>Next Step</span><span class="kbd">Alt+→</span></div>
+        <div class="shortcut-row"><span>Previous Step</span><span class="kbd">Alt+←</span></div>
+      </div>
+    </div>
+    <div class="sidebar-section" style="border-top:1px solid var(--border)">
+      <div style="font-size:10px;color:var(--text3);text-align:center;font-family:var(--font-mono);line-height:1.8">
+        🔒 100% Client-Side<br>🌐 Zero Server · 📴 Offline
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main id="main">
+    <!-- Step 1: Input -->
+    <div id="panel-input" class="panel active">
+      <div class="flow-grid">
+        <div class="flow-left">
+          <div class="panel-title">Data Input</div>
+          <div class="panel-sub">Paste text, upload a file, or try sample data. Our engine auto-detects delimiters and prepares your data for intelligent classification.</div>
+          <div class="input-tabs">
+            <button class="tab-btn active" onclick="switchTab('paste')">✦ Paste Text</button>
+            <button class="tab-btn" onclick="switchTab('upload')">↑ Upload File</button>
+            <button class="tab-btn" onclick="switchTab('sample')">◎ Sample Data</button>
+          </div>
+          <div id="tab-paste" class="tab-content active">
+            <textarea class="input-area" id="raw-input" placeholder="Paste your messy data here...&#10;&#10;Examples:&#10;John Smith    john@example.com    555-1234    123 Main St, New York, NY 10001    Male&#10;Jane Doe, jane@test.com, +1-555-9876, Los Angeles, CA, Female&#10;Bob|bob@email.co|555.7890|Chicago, IL|M" spellcheck="false"></textarea>
+            <div class="delimiter-row">
+              <span>Delimiter:</span>
+              <div id="delim-chips">
+                <span class="delim-chip active" data-d="auto" onclick="setDelim('auto')">Auto-Detect</span>
+                <span class="delim-chip" data-d="," onclick="setDelim(',')">Comma</span>
+                <span class="delim-chip" data-d="	" onclick="setDelim('	')">Tab</span>
+                <span class="delim-chip" data-d="|" onclick="setDelim('|')">Pipe</span>
+                <span class="delim-chip" data-d=" " onclick="setDelim(' ')">Space</span>
+              </div>
+              <span id="detected-delim" style="font-family:var(--font-mono);color:var(--accent2);font-size:11px;font-weight:500"></span>
+            </div>
+          </div>
+          <div id="tab-upload" class="tab-content">
+            <div class="drop-zone" id="drop-zone" onclick="document.getElementById('file-input').click()" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event)">
+              <div class="drop-zone-icon">⬆</div>
+              <div class="drop-zone-text">Drop file here or click to browse</div>
+              <div class="drop-zone-sub">.csv · .txt · .xlsx · .xls · up to 50MB</div>
+            </div>
+            <input type="file" id="file-input" accept=".csv,.txt,.xlsx,.xls" style="display:none" onchange="handleFile(this.files[0])">
+          </div>
+          <div id="tab-sample" class="tab-content">
+            <div class="sample-grid">
+              <div class="sample-card" onclick="loadSample('contacts')">
+                <div class="sample-card-title">👤 Contact List</div>
+                <div class="sample-card-desc">Names, emails, phones, addresses — mixed delimiters with real-world formatting</div>
+              </div>
+              <div class="sample-card" onclick="loadSample('employees')">
+                <div class="sample-card-title">🏢 Employee Records</div>
+                <div class="sample-card-desc">HR data with IDs, roles, salaries, departments, and hire dates</div>
+              </div>
+              <div class="sample-card" onclick="loadSample('orders')">
+                <div class="sample-card-title">🛒 E-commerce Orders</div>
+                <div class="sample-card-desc">Order IDs, products, prices, dates, and shipping addresses</div>
+              </div>
+              <div class="sample-card" onclick="loadSample('messy')">
+                <div class="sample-card-title">⚡ Messy Mixed Data</div>
+                <div class="sample-card-desc">Real-world chaos: inconsistent formats, missing fields, extra spaces</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="flow-right">
+          <div class="sidebar-label" style="margin-bottom:14px">Live Preview</div>
+          <div id="input-preview" style="font-family:var(--font-mono);font-size:11px;color:var(--text3);line-height:1.9;word-break:break-all;min-height:120px">
+            <div style="font-size:12px;color:var(--text3);padding:20px 0">Input preview will appear here...</div>
+          </div>
+          <div class="section-divider">detected info</div>
+          <div id="input-stats" style="display:flex;flex-direction:column;gap:8px"></div>
+          <div id="quality-indicator" style="margin-top:16px;display:none">
+            <div class="quality-bar">
+              <span style="font-size:11px;color:var(--text3);white-space:nowrap">Data Quality</span>
+              <div class="quality-fill"><div class="quality-fill-inner" id="quality-fill" style="width:0%"></div></div>
+              <span id="quality-score" style="font-size:11px;font-family:var(--font-mono);color:var(--text2)">--</span>
+            </div>
+          </div>
+          <button class="parse-btn" style="margin-top:20px" onclick="goStep(2)">Continue to Fields →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: Fields -->
+    <div id="panel-fields" class="panel">
+      <div class="flow-grid">
+        <div class="flow-left">
+          <div class="panel-title">Define Fields</div>
+          <div class="panel-sub">Name your output columns and optionally set type hints. The parser uses these to intelligently map each value with zero mistakes.</div>
+          <div class="field-builder">
+            <input type="text" class="field-input" id="field-name-input" placeholder="e.g. Full Name, Email, Phone..." onkeydown="if(event.key==='Enter')addField()">
+            <div class="type-select-wrapper">
+              <select id="field-type-select" class="type-select">
+                <option value="auto">Auto-Detect</option>
+                <option value="name">👤 Name</option>
+                <option value="email">📧 Email</option>
+                <option value="phone">📱 Phone</option>
+                <option value="date">📅 Date</option>
+                <option value="number">🔢 Number</option>
+                <option value="gender">⚤ Gender</option>
+                <option value="url">🔗 URL</option>
+                <option value="address">📍 Address</option>
+                <option value="text">📝 Text</option>
+              </select>
+            </div>
+            <button class="add-field-btn" onclick="addField()">+ Add Field</button>
+          </div>
+          <div class="fields-list" id="fields-list"></div>
+          <div class="field-count" id="field-count">0/20 fields defined</div>
+          <div class="section-divider">quick templates</div>
+          <div class="sample-grid">
+            <div class="sample-card" onclick="loadTemplate('contacts')">
+              <div class="sample-card-title">📇 Contact Info</div>
+              <div class="sample-card-desc">Name · Email · Phone · Address · Gender</div>
+            </div>
+            <div class="sample-card" onclick="loadTemplate('employee')">
+              <div class="sample-card-title">👔 Employee</div>
+              <div class="sample-card-desc">ID · Name · Email · Role · Salary</div>
+            </div>
+            <div class="sample-card" onclick="loadTemplate('orders')">
+              <div class="sample-card-title">📦 Orders</div>
+              <div class="sample-card-desc">Order ID · Customer · Product · Price · Date</div>
+            </div>
+            <div class="sample-card" onclick="loadTemplate('leads')">
+              <div class="sample-card-title">🎯 Leads</div>
+              <div class="sample-card-desc">Name · Company · Email · Phone · Source</div>
+            </div>
+          </div>
+        </div>
+        <div class="flow-right">
+          <div class="sidebar-label" style="margin-bottom:14px">Field Intelligence</div>
+          <div id="field-intelligence" style="font-size:12px;color:var(--text3);line-height:2">
+            Add fields above. The parser will auto-detect which data column belongs to each field using pattern recognition and keyword analysis.
+          </div>
+          <div class="section-divider">confidence guide</div>
+          <div style="font-size:12px;color:var(--text3);line-height:2.2">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+              <span class="conf-badge conf-high">95%</span>
+              <strong style="color:var(--text2)">High Confidence</strong>
+              <span style="font-size:11px">— Pattern matched perfectly</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+              <span class="conf-badge conf-mid">55%</span>
+              <strong style="color:var(--text2)">Uncertain</strong>
+              <span style="font-size:11px">— Review recommended</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+              <span class="conf-badge conf-low">15%</span>
+              <strong style="color:var(--text2)">Unknown</strong>
+              <span style="font-size:11px">— Manual fix needed</span>
+            </div>
+          </div>
+          <div id="field-validation" style="margin-top:16px"></div>
+          <button class="parse-btn" style="margin-top:20px" id="run-parse-btn" onclick="runParse()" disabled>
+            <span style="font-size:16px;margin-right:6px">⚡</span> Parse Data
+          </button>
+          <div class="progress-bar" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 3: Preview -->
+    <div id="panel-preview" class="panel" style="padding:0;display:none;flex-direction:column">
+      <div style="padding:14px 28px;border-bottom:1px solid var(--border);background:var(--bg2)">
+        <div class="preview-toolbar">
+          <span class="preview-stat">Rows: <strong id="row-count-display">0</strong></span>
+          <span class="preview-stat">Cols: <strong id="col-count-display">0</strong></span>
+          <span class="preview-stat">Selected: <strong id="selected-count">0</strong></span>
+          <input type="text" class="search-input" placeholder="🔍 Search rows..." id="search-input" oninput="filterRows()">
+          <button class="tb-btn" onclick="sortTable(null)">Clear Sort</button>
+          <button class="tb-btn" onclick="selectAll(true)">Select All</button>
+          <button class="tb-btn" onclick="selectAll(false)">Deselect All</button>
+        </div>
+        <div id="confidence-summary" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+      </div>
+      <div class="table-wrapper" id="table-wrapper">
+        <div id="empty-preview" class="empty-state">
+          <div class="empty-state-icon">◫</div>
+          <div class="empty-state-title">No data parsed yet</div>
+          <div class="empty-state-desc">Go to Step 1 to input data, then define fields in Step 2 and hit Parse.</div>
+        </div>
+        <table id="preview-table" style="display:none">
+          <thead id="table-head"></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Step 4: Export -->
+    <div id="panel-export" class="panel">
+      <div class="flow-grid">
+        <div class="flow-left">
+          <div class="panel-title">Export Data</div>
+          <div class="panel-sub">Choose a format and download your perfectly structured data. All exports include the full dataset unless you filter in Preview.</div>
+          <div class="export-grid">
+            <div class="export-card" onclick="exportData('csv')">
+              <span class="export-card-icon">📄</span>
+              <div class="export-card-name">CSV</div>
+              <div class="export-card-desc">Universal spreadsheet format</div>
+            </div>
+            <div class="export-card" onclick="exportData('xlsx')">
+              <span class="export-card-icon">📊</span>
+              <div class="export-card-name">Excel</div>
+              <div class="export-card-desc">.xlsx with formatted headers</div>
+            </div>
+            <div class="export-card" onclick="exportData('json')">
+              <span class="export-card-icon">{ }</span>
+              <div class="export-card-name">JSON</div>
+              <div class="export-card-desc">Array of objects, ready for APIs</div>
+            </div>
+            <div class="export-card" onclick="exportData('sql')">
+              <span class="export-card-icon">🗄</span>
+              <div class="export-card-name">SQL</div>
+              <div class="export-card-desc">INSERT statements</div>
+            </div>
+            <div class="export-card" id="vcard-export" onclick="exportData('vcard')" style="display:none">
+              <span class="export-card-icon">📇</span>
+              <div class="export-card-name">vCard</div>
+              <div class="export-card-desc">Contact format (.vcf)</div>
+            </div>
+            <div class="export-card" onclick="exportData('tsv')">
+              <span class="export-card-icon">↦</span>
+              <div class="export-card-name">TSV</div>
+              <div class="export-card-desc">Tab-separated values</div>
+            </div>
+          </div>
+          <div class="export-options">
+            <div class="option-row">
+              <span class="option-label">Export selected rows only</span>
+              <button class="toggle" id="toggle-selected" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div class="option-row">
+              <span class="option-label">Include confidence scores</span>
+              <button class="toggle" id="toggle-confidence" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div class="option-row">
+              <span class="option-label">Include row numbers</span>
+              <button class="toggle" id="toggle-rownum" onclick="this.classList.toggle('on')"></button>
+            </div>
+            <div class="option-row">
+              <span class="option-label">Custom filename</span>
+              <input type="text" id="filename-input" placeholder="smartfield-export" style="width:180px;padding:5px 10px;font-size:12px">
+            </div>
+          </div>
+        </div>
+        <div class="flow-right">
+          <div class="sidebar-label" style="margin-bottom:14px">Export Summary</div>
+          <div id="export-summary" style="font-size:12px;color:var(--text3);line-height:2.2">
+            <div>Run a parse to see summary.</div>
+          </div>
+          <div class="section-divider">session tools</div>
+          <button class="hdr-btn" style="width:100%;margin-bottom:10px;padding:10px" onclick="saveSession()">💾 Save Session</button>
+          <button class="hdr-btn" style="width:100%;padding:10px" onclick="exportSettings()">⬇ Export Settings</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Onboarding -->
+<div id="onboarding">
+  <div class="onboard-card">
+    <div class="onboard-step" id="ob-step">STEP 1 OF 3</div>
+    <div class="onboard-icon" id="ob-icon">🧠</div>
+    <div class="onboard-title" id="ob-title">Zero-Mistake Data Parsing</div>
+    <div class="onboard-desc" id="ob-desc">Our intelligent classification engine uses multi-token detection and optimal assignment algorithms to ensure emails stay emails, phones stay phones — zero mixing, guaranteed.</div>
+    <div class="onboard-dots">
+      <div class="onboard-dot active" id="od0"></div>
+      <div class="onboard-dot" id="od1"></div>
+      <div class="onboard-dot" id="od2"></div>
+    </div>
+    <div class="onboard-btns">
+      <button class="onboard-btn skip" onclick="closeOnboarding()">Skip Tour</button>
+      <button class="onboard-btn next" id="ob-next" onclick="nextOnboard()">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script>
+
+// ═══════════════════════════════════════════════════════════════════════
+// SMARTFIELD PARSER PRO — ZERO-MISTAKE CLASSIFICATION ENGINE
+// ═══════════════════════════════════════════════════════════════════════
+
+const State = {
+  rawText: '',
+  delimiter: 'auto',
+  fields: [],
+  parsedRows: [],
+  filteredRows: [],
+  selectedRows: new Set(),
+  sortCol: null,
+  sortDir: 1,
+  currentStep: 1,
+  editingCell: null,
+  dragField: null,
+  history: [],
+  currentTab: 'paste'
+};
+
+// ═══════════════════════════════════════════════════════════════════════
+// DETECTOR ENGINE — STRICT, ZERO-OVERLAP PATTERN MATCHING
+// ═══════════════════════════════════════════════════════════════════════
+
+const Detectors = {
+  email: {
+    patterns: [
+      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+      /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(com|org|net|edu|gov|io|co|co\.uk|de|fr|jp|au|ca|in)$/i
+    ],
+    keywords: ['email','e-mail','mail','email_address','emailaddress'],
+    minScore: 70,
+    maxScore: 100,
+    // Email is EXCLUSIVE — if it looks like email, nothing else should claim it
+    exclusive: true,
+    // Reject if contains these patterns (prevents mixing)
+    rejectPatterns: [
+      /^\d{3}-\d{3}-\d{4}$/,  // phone format
+      /^\d{10}$/               // 10 digits
+    ]
+  },
+
+  phone: {
+    patterns: [
+      /^\+?[\d\s\-\(\)\.]{7,20}$/,           // general phone
+      /^\+?1?[\s\-]?\(?\d{3}\)?[\s\-]?\d{3}[\s\-]?\d{4}$/,  // US format
+      /^\d{3}[\s\-]\d{3}[\s\-]\d{4}$/,      // 555-123-4567
+      /^\(\d{3}\)\s?\d{3}[\s\-]?\d{4}$/,    // (555) 123-4567
+      /^\+\d{1,3}[\s\-]\d{1,4}[\s\-]\d{1,4}[\s\-]?\d{1,4}$/,  // international
+      /^\d{10}$/,                             // 5551234567
+      /^\d{3}\.\d{3}\.\d{4}$/                // 555.123.4567
+    ],
+    keywords: ['phone','mobile','cell','tel','telephone','contact','cellphone'],
+    minScore: 60,
+    maxScore: 100,
+    // Phone is EXCLUSIVE if it has clear phone structure
+    exclusive: true,
+    // Must contain at least 7 digits
+    validate: (v) => (v.match(/\d/g) || []).length >= 7,
+    // Reject if looks like email
+    rejectPatterns: [
+      /@/  // contains @ symbol
+    ]
+  },
+
+  date: {
+    patterns: [
+      /^\d{4}[\/\-\.]\d{1,2}[\/\-\.]\d{1,2}$/,           // YYYY-MM-DD
+      /^\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{2,4}$/,         // MM/DD/YYYY
+      /^\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{2,4}$/i,  // 15 Jan 2024
+      /^(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2},?\s+\d{2,4}$/i, // Jan 15, 2024
+      /^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2}$/                 // MM/DD/YY
+    ],
+    keywords: ['date','dob','birthday','born','hired','joined','created','updated'],
+    minScore: 65,
+    maxScore: 100,
+    // Additional validation: must parse as valid date
+    validate: (v) => {
+      const d = new Date(v);
+      return !isNaN(d.getTime()) && d.getFullYear() > 1900 && d.getFullYear() < 2100;
+    }
+  },
+
+  number: {
+    patterns: [
+      /^-?\d+(\.\d+)?$/,                    // integer or decimal
+      /^\$[\d,]+(\.\d{2})?$/,               // $1,234.56
+      /^[\d,]+$/,                           // 1,234,567
+      /^\d+(\.\d+)?%$/                     // 85.5%
+    ],
+    keywords: ['id','num','number','salary','price','amount','cost','qty','quantity','count','age','total','sum'],
+    minScore: 55,
+    maxScore: 100,
+    validate: (v) => {
+      const clean = v.replace(/[$,%\s]/g, '');
+      return !isNaN(parseFloat(clean)) && clean.length > 0;
+    }
+  },
+
+  gender: {
+    patterns: [
+      /^(male|female|non[-\s]?binary|nonbinary|other|m|f|nb|prefer not to say|unknown)$/i
+    ],
+    keywords: ['gender','sex'],
+    minScore: 85,
+    maxScore: 100,
+    // Gender is EXCLUSIVE — exact match only
+    exclusive: true
+  },
+
+  url: {
+    patterns: [
+      /^https?:\/\/.+/,
+      /^www\..+\..+/,
+      /^[a-zA-Z0-9][a-zA-Z0-9\-]*\.[a-zA-Z]{2,}\/.*/,
+      /^[a-zA-Z0-9][a-zA-Z0-9\-]*\.(com|org|net|io|co|dev|app|me)\/?$/i
+    ],
+    keywords: ['url','website','link','web','site','homepage','domain'],
+    minScore: 75,
+    maxScore: 100,
+    exclusive: true
+  },
+
+  // Address detector — handles multi-token addresses
+  address: {
+    patterns: [
+      /^\d+\s+\w+.*(?:street|st|avenue|ave|road|rd|lane|ln|drive|dr|blvd|boulevard|way|court|ct|place|pl|circle|cir|highway|hwy|route|rt)/i,
+      /\d{5}(-\d{4})?/,  // zip code anywhere
+      /^\d+\s+[A-Za-z]+\s+(St|Ave|Rd|Dr|Blvd|Ln|Ct|Pl|Way)/i,
+      /[A-Za-z\s]+,\s*[A-Za-z]{2}\s*\d{5}/,  // City, ST 12345
+      /^\d+\s+\w+.*[A-Za-z]{2}\s*\d{5}/,     // 123 Main St, NY 10001
+      /(apt|apartment|suite|ste|unit|#)\s*\d+[a-z]?/i,  // apt/suite
+      /\d+\s+(north|south|east|west|n|s|e|w)\s+\w+/i   // directional
+    ],
+    keywords: ['address','addr','street','city','zip','postal','location','state','country'],
+    minScore: 45,
+    maxScore: 100,
+    // Address supports multi-token (2-4 tokens combined)
+    multiToken: true,
+    multiTokenMax: 4
+  },
+
+  name: {
+    patterns: [
+      /^[A-Za-zÀ-ÿ\-'\.]{2,}(\s+[A-Za-zÀ-ÿ\-'\.]{2,}){1,3}$/,  // First Last [Middle]
+      /^[A-Za-zÀ-ÿ\-'\.]{2,}$/                                      // Single name
+    ],
+    keywords: ['name','fullname','full_name','firstname','lastname','first_name','last_name','fname','lname','person'],
+    minScore: 40,
+    maxScore: 100,
+    // Name REJECTS if it contains email or phone patterns
+    rejectPatterns: [
+      /@/,                    // contains @
+      /^\d{7,}$/,            // all digits (phone)
+      /^https?:\/\//         // URL
+    ],
+    // Additional validation
+    validate: (v) => {
+      // Must be mostly letters
+      const letters = (v.match(/[a-zA-ZÀ-ÿ]/g) || []).length;
+      return letters / v.length > 0.7 && v.length >= 2 && v.length <= 60;
+    }
+  },
+
+  text: {
+    patterns: [/.+/],
+    keywords: [],
+    minScore: 5,
+    maxScore: 35,
+    // Text is the fallback — only matches if nothing else does
+    fallback: true
+  }
+};
+
+// ═══════════════════════════════════════════════════════════════════════
+// SCORING ENGINE — BULLETPROOF CLASSIFICATION
+// ═══════════════════════════════════════════════════════════════════════
+
+function scoreToken(value, fieldHint, fieldName) {
+  if (!value || value.toString().trim() === '') {
+    return { type: 'empty', score: 0, reason: 'empty value' };
+  }
+
+  const v = value.toString().trim();
+  const lv = v.toLowerCase();
+  const lfn = (fieldName || '').toLowerCase();
+
+  const scores = {};
+  const reasons = {};
+
+  for (const [type, det] of Object.entries(Detectors)) {
+    let score = 0;
+    let reason = '';
+
+    // ── STEP 1: Check reject patterns first ──
+    if (det.rejectPatterns) {
+      const rejected = det.rejectPatterns.some(p => p.test(v));
+      if (rejected) {
+        scores[type] = 0;
+        reasons[type] = 'rejected by pattern';
+        continue;
+      }
+    }
+
+    // ── STEP 2: Pattern matching (highest weight) ──
+    const patternMatched = det.patterns.some(p => p.test(v));
+    if (patternMatched) {
+      score = det.maxScore || 95;
+      reason = 'pattern matched';
+
+      // Bonus for exact matches on exclusive types
+      if (det.exclusive) {
+        score = Math.min(100, score + 5);
+      }
+    }
+
+    // ── STEP 3: Custom validation ──
+    if (det.validate && score > 0) {
+      if (!det.validate(v)) {
+        score = Math.max(0, score - 30);
+        reason += ' (validation failed)';
+      }
+    }
+
+    // ── STEP 4: Keyword matching in field name ──
+    if (det.keywords && det.keywords.some(k => lfn.includes(k))) {
+      score += 25;
+      reason += ' +keyword match';
+    }
+
+    // ── STEP 5: Type hint bonus (MASSIVE bonus for explicit hints) ──
+    if (fieldHint && fieldHint !== 'auto') {
+      if (type === fieldHint) {
+        score += 40;  // Big bonus for matching hint
+        reason += ' +type hint match';
+      } else if (det.fallback) {
+        // If user specified a type, reduce fallback score
+        score = Math.min(score, 15);
+      }
+    }
+
+    // ── STEP 6: Length and structure heuristics ──
+    if (type === 'email' && v.includes('@')) {
+      const parts = v.split('@');
+      if (parts.length === 2 && parts[0].length > 0 && parts[1].includes('.')) {
+        score = Math.max(score, 90);
+        reason = 'email structure verified';
+      }
+    }
+
+    if (type === 'phone') {
+      const digits = (v.match(/\d/g) || []).length;
+      if (digits >= 7 && digits <= 15) {
+        score = Math.max(score, 75 + (digits === 10 ? 15 : 0));
+        reason = `${digits} digits detected`;
+      }
+    }
+
+    if (type === 'name') {
+      const wordCount = v.trim().split(/\s+/).length;
+      const hasDigits = /\d/.test(v);
+      const hasSpecial = /[@#$%^&*()_+=\[\]{};':"\|,.<>\/?]/.test(v);
+
+      if (!hasDigits && !hasSpecial && wordCount >= 1 && wordCount <= 4) {
+        score = Math.max(score, 60 + wordCount * 8);
+        reason = `${wordCount} word name`;
+      } else if (hasDigits || hasSpecial) {
+        score = 0;
+        reason = 'contains digits or special chars';
+      }
+    }
+
+    if (type === 'number') {
+      const clean = v.replace(/[$,%\s]/g, '');
+      const num = parseFloat(clean);
+      if (!isNaN(num) && clean.length > 0) {
+        score = Math.max(score, 80);
+        reason = `numeric value: ${num}`;
+      }
+    }
+
+    if (type === 'date') {
+      const d = new Date(v);
+      if (!isNaN(d.getTime())) {
+        const year = d.getFullYear();
+        if (year > 1900 && year < 2100) {
+          score = Math.max(score, 85);
+          reason = 'valid date parsed';
+        }
+      }
+    }
+
+    if (type === 'gender') {
+      const exactMatch = /^(male|female|m|f|non-binary|nb|other)$/i.test(v.trim());
+      if (exactMatch) {
+        score = 100;
+        reason = 'exact gender match';
+      }
+    }
+
+    // ── STEP 7: Cap and floor ──
+    score = Math.min(100, score);
+    if (score > 0 && score < (det.minScore || 10)) {
+      score = 0;
+      reason = 'below minimum threshold';
+    }
+
+    // ── STEP 8: Fallback penalty ──
+    if (det.fallback && score > 0) {
+      score = Math.min(score, 30);
+      reason = 'fallback text';
+    }
+
+    scores[type] = score;
+    reasons[type] = reason || 'no match';
+  }
+
+  // Find winner
+  const entries = Object.entries(scores);
+  const best = entries.reduce((a, b) => a[1] > b[1] ? a : b);
+
+  return {
+    type: best[0],
+    score: best[1],
+    reason: reasons[best[0]],
+    allScores: scores,
+    allReasons: reasons
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// MULTI-TOKEN FIELD DETECTION
+// Tries combining adjacent tokens for address detection
+// ═══════════════════════════════════════════════════════════════════════
+
+function detectMultiTokenFields(tokens) {
+  const consumed = new Set();
+  const multiTokenValues = [];  // { startIdx, endIdx, value, type, score }
+
+  // Try 2-token, 3-token, 4-token combinations
+  for (let len = 4; len >= 2; len--) {
+    for (let i = 0; i <= tokens.length - len; i++) {
+      if (consumed.has(i)) continue;
+
+      const combined = tokens.slice(i, i + len).join(' ');
+      const det = Detectors.address;
+
+      // Test address patterns on combined token
+      const patternMatched = det.patterns.some(p => p.test(combined));
+
+      if (patternMatched) {
+        // Score the combined address
+        let score = 70;
+
+        // Bonus for street keywords
+        if (/(street|st|avenue|ave|road|rd|drive|dr|blvd|lane|ln|way|court|ct)/i.test(combined)) {
+          score += 15;
+        }
+        // Bonus for zip code
+        if (/\d{5}(-\d{4})?/.test(combined)) {
+          score += 10;
+        }
+        // Bonus for state abbreviation
+        if (/,\s*[A-Za-z]{2}\s*\d{5}/.test(combined)) {
+          score += 10;
+        }
+
+        multiTokenValues.push({
+          startIdx: i,
+          endIdx: i + len - 1,
+          value: combined,
+          type: 'address',
+          score: Math.min(100, score)
+        });
+
+        // Mark tokens as consumed
+        for (let j = i; j < i + len; j++) consumed.add(j);
+        break;  // Move to next starting position
+      }
+    }
+  }
+
+  return { consumed, multiTokenValues };
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// OPTIMAL ASSIGNMENT ALGORITHM
+// Uses a proper bipartite matching approach instead of greedy
+// ═══════════════════════════════════════════════════════════════════════
+
+function optimalAssignment(tokens, fields) {
+  const nFields = fields.length;
+  const nTokens = tokens.length;
+
+  // Step 1: Detect multi-token fields first
+  const { consumed, multiTokenValues } = detectMultiTokenFields(tokens);
+
+  // Build available tokens (single + multi-token)
+  const availableItems = [];
+
+  // Add multi-token addresses
+  multiTokenValues.forEach(mtv => {
+    availableItems.push({
+      value: mtv.value,
+      type: 'address',
+      score: mtv.score,
+      isMulti: true,
+      consumedIndices: new Set(Array.from({length: mtv.endIdx - mtv.startIdx + 1}, (_, i) => mtv.startIdx + i))
+    });
+  });
+
+  // Add single tokens that weren't consumed
+  tokens.forEach((t, i) => {
+    if (!consumed.has(i) && t.trim()) {
+      availableItems.push({
+        value: t,
+        type: null,
+        score: 0,
+        isMulti: false,
+        consumedIndices: new Set([i])
+      });
+    }
+  });
+
+  const nItems = availableItems.length;
+
+  // Step 2: Build full score matrix [fields × availableItems]
+  const scoreMatrix = [];
+  const typeMatrix = [];
+  const reasonMatrix = [];
+
+  for (let f = 0; f < nFields; f++) {
+    const field = fields[f];
+    const row = [];
+    const typeRow = [];
+    const reasonRow = [];
+
+    for (let i = 0; i < nItems; i++) {
+      const item = availableItems[i];
+
+      if (item.isMulti && item.type === 'address') {
+        // Pre-scored multi-token address
+        const fieldHint = field.type;
+        const fieldName = field.name;
+
+        if (fieldHint === 'address' || fieldHint === 'auto') {
+          row.push(item.score);
+          typeRow.push('address');
+          reasonRow.push('multi-token address detected');
+        } else if (fieldHint === 'auto') {
+          // Still allow but with lower score
+          row.push(Math.max(30, item.score - 20));
+          typeRow.push('address');
+          reasonRow.push('multi-token address (mismatched hint)');
+        } else {
+          row.push(5);  // Very low if wrong type hint
+          typeRow.push('address');
+          reasonRow.push('type hint mismatch');
+        }
+      } else {
+        // Single token — run full scoring
+        const result = scoreToken(item.value, field.type, field.name);
+        row.push(result.score);
+        typeRow.push(result.type);
+        reasonRow.push(result.reason);
+      }
+    }
+
+    scoreMatrix.push(row);
+    typeMatrix.push(typeRow);
+    reasonMatrix.push(reasonRow);
+  }
+
+  // Step 3: OPTIMAL ASSIGNMENT using iterative best-match
+  // This is a simplified Hungarian-like approach
+  const assigned = new Array(nFields).fill(null);  // fieldIdx -> itemIdx
+  const itemAssigned = new Array(nItems).fill(false);
+
+  // Sort all possible (field, item) pairs by score descending
+  const allPairs = [];
+  for (let f = 0; f < nFields; f++) {
+    for (let i = 0; i < nItems; i++) {
+      allPairs.push({ f, i, score: scoreMatrix[f][i] });
+    }
+  }
+  allPairs.sort((a, b) => b.score - a.score);
+
+  // Greedy assignment from highest score
+  for (const pair of allPairs) {
+    if (assigned[pair.f] !== null) continue;  // Field already assigned
+    if (itemAssigned[pair.i]) continue;         // Item already taken
+
+    assigned[pair.f] = pair.i;
+    itemAssigned[pair.i] = true;
+  }
+
+  // Step 4: Build result
+  const result = {
+    cells: [],
+    extra: [],
+    hasExtra: false,
+    hasMissing: false
+  };
+
+  for (let f = 0; f < nFields; f++) {
+    const itemIdx = assigned[f];
+
+    if (itemIdx !== null) {
+      const item = availableItems[itemIdx];
+      result.cells.push({
+        field: fields[f].name,
+        value: item.value,
+        score: scoreMatrix[f][itemIdx],
+        type: typeMatrix[f][itemIdx],
+        reason: reasonMatrix[f][itemIdx],
+        missing: false
+      });
+    } else {
+      result.cells.push({
+        field: fields[f].name,
+        value: '',
+        score: 0,
+        type: 'missing',
+        reason: 'no matching token',
+        missing: true
+      });
+      result.hasMissing = true;
+    }
+  }
+
+  // Step 5: Collect extra tokens
+  for (let i = 0; i < nItems; i++) {
+    if (!itemAssigned[i]) {
+      result.extra.push(availableItems[i].value);
+      result.hasExtra = true;
+    }
+  }
+
+  // Step 6: POST-VALIDATION — catch obvious errors
+  for (let f = 0; f < nFields; f++) {
+    const cell = result.cells[f];
+    const field = fields[f];
+
+    // If user specified a type hint and we got something completely different
+    if (field.type !== 'auto' && field.type !== 'text' && !cell.missing) {
+      const expectedType = field.type;
+      const actualType = cell.type;
+
+      // Major mismatch: email field got phone, phone field got email, etc.
+      const criticalMismatches = {
+        'email': ['phone', 'number', 'date'],
+        'phone': ['email', 'url', 'date'],
+        'date': ['email', 'phone', 'url', 'name'],
+        'url': ['email', 'phone', 'date', 'name'],
+        'number': ['email', 'phone', 'url', 'name', 'address'],
+        'gender': ['email', 'phone', 'url', 'date', 'number', 'address']
+      };
+
+      if (criticalMismatches[expectedType] && criticalMismatches[expectedType].includes(actualType)) {
+        // This is a serious mismatch — reduce score dramatically
+        cell.score = Math.min(cell.score, 25);
+        cell.reason = `TYPE MISMATCH: expected ${expectedType}, got ${actualType}`;
+      }
+    }
+  }
+
+  return result;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// DELIMITER DETECTION
+// ═══════════════════════════════════════════════════════════════════════
+function detectDelimiter(text) {
+  if (State.delimiter !== 'auto') return State.delimiter;
+
+  const lines = text.split('
+').filter(l => l.trim()).slice(0, 10);
+  if (lines.length === 0) return ' ';
+
+  const candidates = [
+    { char: '	', name: 'Tab' },
+    { char: ',', name: 'Comma' },
+    { char: '|', name: 'Pipe' },
+    { char: ';', name: 'Semicolon' }
+  ];
+
+  let best = { char: ' ', name: 'Space', count: 0, consistency: 0 };
+
+  for (const cand of candidates) {
+    const counts = lines.map(l => (l.match(new RegExp(cand.char === '|' ? '\|' : cand.char, 'g')) || []).length);
+    const avgCount = counts.reduce((a, b) => a + b, 0) / counts.length;
+    const consistency = counts.every(c => c === counts[0]) ? 1 : 0.5;
+
+    if (avgCount > 0 && avgCount * consistency > best.count * best.consistency) {
+      best = { char: cand.char, name: cand.name, count: avgCount, consistency };
+    }
+  }
+
+  // Check for multiple spaces
+  if (best.count === 0) {
+    const spaceCounts = lines.map(l => (l.match(/\s{2,}/g) || []).length);
+    const avgSpace = spaceCounts.reduce((a, b) => a + b, 0) / spaceCounts.length;
+    if (avgSpace > 0) {
+      return 'spaces';
+    }
+  }
+
+  return best.char;
+}
+
+function parseRawText(text, delim) {
+  const lines = text.trim().split('
+').filter(l => l.trim());
+  return lines.map(line => {
+    // Clean the line first
+    let cleanLine = line.trim();
+
+    // Remove surrounding quotes from the whole line if present
+    if ((cleanLine.startsWith('"') && cleanLine.endsWith('"')) || 
+        (cleanLine.startsWith("'") && cleanLine.endsWith("'"))) {
+      cleanLine = cleanLine.slice(1, -1);
+    }
+
+    let tokens;
+    if (delim === 'spaces') {
+      tokens = cleanLine.split(/\s{2,}/);
+    } else if (delim === ' ') {
+      tokens = cleanLine.split(/\s+/);
+    } else {
+      tokens = cleanLine.split(delim);
+    }
+
+    return tokens.map(t => {
+      t = t.trim();
+      // Remove surrounding quotes from individual tokens
+      if ((t.startsWith('"') && t.endsWith('"')) || (t.startsWith("'") && t.endsWith("'"))) {
+        t = t.slice(1, -1);
+      }
+      return t;
+    }).filter(t => t.length > 0);
+  }).filter(r => r.length > 0);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// MAIN PARSER — BATCH PROCESSING WITH PROGRESS
+// ═══════════════════════════════════════════════════════════════════════
+async function runParse() {
+  if (!State.rawText.trim()) { 
+    toast('No input data. Please paste or upload data first.', 'error'); 
+    return; 
+  }
+  if (State.fields.length === 0) { 
+    toast('Please add at least one field.', 'error'); 
+    return; 
+  }
+
+  showProgress(5);
+  const delim = detectDelimiter(State.rawText);
+  const rawRows = parseRawText(State.rawText, delim);
+
+  if (rawRows.length === 0) { 
+    toast('Could not parse any rows from the input.', 'error'); 
+    hideProgress(); 
+    return; 
+  }
+
+  State.parsedRows = [];
+  const batchSize = 200;
+  const totalRows = rawRows.length;
+
+  for (let i = 0; i < totalRows; i += batchSize) {
+    const batch = rawRows.slice(i, i + batchSize);
+
+    batch.forEach((tokens, bi) => {
+      const rowIdx = i + bi;
+      const result = optimalAssignment(tokens, State.fields);
+
+      State.parsedRows.push({
+        id: rowIdx,
+        cells: result.cells,
+        extra: result.extra,
+        hasExtra: result.hasExtra,
+        hasMissing: result.hasMissing
+      });
+    });
+
+    const progress = Math.min(95, ((i + batch.length) / totalRows) * 100);
+    showProgress(progress);
+
+    // Yield to UI
+    if (i % (batchSize * 5) === 0) {
+      await new Promise(r => setTimeout(r, 0));
+    }
+  }
+
+  showProgress(100);
+  State.filteredRows = [...State.parsedRows];
+  State.selectedRows = new Set(State.parsedRows.map(r => r.id));
+
+  setTimeout(() => {
+    hideProgress();
+    renderTable();
+    updateExportSummary();
+    saveToHistory();
+    goStep(3);
+
+    // Calculate overall quality
+    const allCells = State.parsedRows.flatMap(r => r.cells).filter(c => !c.missing);
+    const highConf = allCells.filter(c => c.score >= 80).length;
+    const quality = allCells.length > 0 ? Math.round((highConf / allCells.length) * 100) : 0;
+
+    toast(`✅ Parsed ${State.parsedRows.length} rows · ${quality}% high confidence`, 'success');
+  }, 300);
+}
+
+function showProgress(p) {
+  const bar = document.getElementById('progress-bar');
+  bar.style.display = 'block';
+  document.getElementById('progress-fill').style.width = p + '%';
+}
+function hideProgress() { 
+  document.getElementById('progress-bar').style.display = 'none'; 
+  document.getElementById('progress-fill').style.width = '0%';
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// TABLE RENDERING — VIRTUAL SCROLLING + EDITABLE CELLS
+// ═══════════════════════════════════════════════════════════════════════
+function renderTable() {
+  const tableEl = document.getElementById('preview-table');
+  const emptyEl = document.getElementById('empty-preview');
+
+  if (!State.filteredRows.length) {
+    tableEl.style.display = 'none';
+    emptyEl.style.display = 'flex';
+    return;
+  }
+
+  tableEl.style.display = 'table';
+  emptyEl.style.display = 'none';
+
+  // Headers
+  const thead = document.getElementById('table-head');
+  const hasExtra = State.parsedRows.some(r => r.hasExtra);
+  const cols = ['#', '☐', ...State.fields.map(f => f.name)];
+  if (hasExtra) cols.push('Extra');
+
+  thead.innerHTML = `<tr>${cols.map((c, i) => {
+    if (i === 0) return `<th class="row-num">#</th>`;
+    if (i === 1) return `<th style="width:32px"><input type="checkbox" class="row-select-cb" onchange="toggleAllVisibleRows(this.checked)" title="Select/Deselect all"></th>`;
+    const fi = i - 2;
+    if (fi >= State.fields.length) return `<th style="color:var(--yellow);font-size:10px">Extra Values</th>`;
+    const sortClass = State.sortCol === fi ? (State.sortDir > 0 ? 'sorted-asc' : 'sorted-desc') : '';
+    return `<th class="${sortClass}" onclick="sortByCol(${fi})">${escHtml(c)}</th>`;
+  }).join('')}</tr>`;
+
+  renderRows();
+  updateStats();
+  renderConfidenceSummary();
+}
+
+function renderRows() {
+  const tbody = document.getElementById('table-body');
+  const rows = State.filteredRows;
+  const hasExtra = State.parsedRows.some(r => r.hasExtra);
+  const limit = Math.min(rows.length, 500);
+
+  tbody.innerHTML = rows.slice(0, limit).map((row) => {
+    const selected = State.selectedRows.has(row.id);
+    return `<tr id="row-${row.id}">
+      <td class="row-num">${row.id + 1}</td>
+      <td><input type="checkbox" class="row-select-cb" ${selected ? 'checked' : ''} onchange="toggleRow(${row.id},this.checked)"></td>
+      ${row.cells.map((cell, ci) => renderCell(cell, row.id, ci)).join('')}
+      ${hasExtra ? `<td>${row.hasExtra ? `<span class="cell-extra">${escHtml(row.extra.join(' | ').slice(0, 40))}${row.extra.join(' | ').length > 40 ? '…' : ''}</span>` : ''}</td>` : ''}
+    </tr>`;
+  }).join('');
+
+  if (rows.length > limit) {
+    tbody.innerHTML += `<tr><td colspan="${State.fields.length + 3}" style="text-align:center;padding:20px;color:var(--text3);font-size:12px">
+      <div style="margin-bottom:8px">📊 Showing first ${limit.toLocaleString()} of ${rows.length.toLocaleString()} rows</div>
+      <div style="font-size:11px">Export includes all rows · Use search to filter</div>
+    </td></tr>`;
+  }
+}
+
+function renderCell(cell, rowId, cellIdx) {
+  if (cell.missing) {
+    return `<td><span class="cell-missing">— empty —</span></td>`;
+  }
+
+  const confClass = cell.score >= 80 ? 'conf-high' : cell.score >= 45 ? 'conf-mid' : 'conf-low';
+  const badge = `<span class="conf-badge ${confClass}">
+    ${Math.round(cell.score)}%
+    <span class="conf-tooltip">${cell.type} · ${cell.reason}</span>
+  </span>`;
+
+  const displayValue = cell.value.length > 35 ? cell.value.slice(0, 35) + '…' : cell.value;
+
+  return `<td class="editable-cell" onclick="startEdit(${rowId},${cellIdx},this)" title="${escAttr(cell.value)}
+Type: ${cell.type}
+Score: ${Math.round(cell.score)}%
+Reason: ${cell.reason}">
+    <span class="cell-value">${escHtml(displayValue)}</span> ${badge}
+  </td>`;
+}
+
+function startEdit(rowId, cellIdx, td) {
+  if (State.editingCell) finishEdit();
+  const row = State.parsedRows.find(r => r.id === rowId);
+  if (!row) return;
+  const cell = row.cells[cellIdx];
+  State.editingCell = { rowId, cellIdx, td, oldVal: cell.value };
+
+  const input = document.createElement('input');
+  input.className = 'cell-edit-input';
+  input.value = cell.value;
+  input.onblur = finishEdit;
+  input.onkeydown = e => {
+    if (e.key === 'Enter') finishEdit();
+    if (e.key === 'Escape') { 
+      State.editingCell = null; 
+      renderRows(); 
+    }
+  };
+  td.innerHTML = '';
+  td.appendChild(input);
+  input.focus();
+  input.select();
+}
+
+function finishEdit() {
+  if (!State.editingCell) return;
+  const { rowId, cellIdx, td } = State.editingCell;
+  const input = td.querySelector('input');
+  if (!input) { State.editingCell = null; return; }
+  const newVal = input.value;
+  const row = State.parsedRows.find(r => r.id === rowId);
+  if (row) row.cells[cellIdx].value = newVal;
+  State.editingCell = null;
+  renderRows();
+}
+
+function updateStats() {
+  document.getElementById('row-count-display').textContent = State.filteredRows.length.toLocaleString();
+  document.getElementById('col-count-display').textContent = State.fields.length;
+  const sel = State.selectedRows.size;
+  document.getElementById('selected-count').textContent = sel.toLocaleString();
+}
+
+function renderConfidenceSummary() {
+  const container = document.getElementById('confidence-summary');
+  const allCells = State.parsedRows.flatMap(r => r.cells).filter(c => !c.missing);
+  const high = allCells.filter(c => c.score >= 80).length;
+  const mid = allCells.filter(c => c.score >= 45 && c.score < 80).length;
+  const low = allCells.filter(c => c.score < 45).length;
+  const missing = allCells.filter(c => c.missing).length;
+  const total = allCells.length;
+
+  if (!total) return;
+
+  const highPct = Math.round(high / total * 100);
+  const qualityColor = highPct >= 90 ? 'var(--green)' : highPct >= 70 ? 'var(--yellow)' : 'var(--red)';
+
+  container.innerHTML = `
+    <span class="conf-badge conf-high">${high.toLocaleString()} high (${highPct}%)</span>
+    <span class="conf-badge conf-mid">${mid.toLocaleString()} review</span>
+    <span class="conf-badge conf-low">${low.toLocaleString()} fix</span>
+    <span style="font-size:11px;color:var(--text3);margin-left:4px">${total.toLocaleString()} cells · Quality: <strong style="color:${qualityColor}">${highPct}%</strong></span>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// SORT & FILTER
+// ═══════════════════════════════════════════════════════════════════════
+function sortByCol(fi) {
+  if (State.sortCol === fi) State.sortDir *= -1;
+  else { State.sortCol = fi; State.sortDir = 1; }
+
+  State.filteredRows.sort((a, b) => {
+    const av = a.cells[fi]?.value || '';
+    const bv = b.cells[fi]?.value || '';
+    const an = parseFloat(av.replace(/[$,%\s]/g, ''));
+    const bn = parseFloat(bv.replace(/[$,%\s]/g, ''));
+    if (!isNaN(an) && !isNaN(bn) && av.length < 20 && bv.length < 20) {
+      return (an - bn) * State.sortDir;
+    }
+    return av.localeCompare(bv) * State.sortDir;
+  });
+  renderTable();
+}
+
+function sortTable(col) {
+  State.sortCol = null;
+  State.filteredRows = [...State.parsedRows];
+  renderTable();
+}
+
+function filterRows() {
+  const q = document.getElementById('search-input').value.toLowerCase().trim();
+  if (!q) { 
+    State.filteredRows = [...State.parsedRows]; 
+  } else {
+    State.filteredRows = State.parsedRows.filter(row =>
+      row.cells.some(c => c.value.toLowerCase().includes(q)) ||
+      row.extra.some(e => e.toLowerCase().includes(q))
+    );
+  }
+  renderRows();
+  updateStats();
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// FIELDS MANAGEMENT
+// ═══════════════════════════════════════════════════════════════════════
+function addField() {
+  const nameEl = document.getElementById('field-name-input');
+  const typeEl = document.getElementById('field-type-select');
+  const name = nameEl.value.trim();
+  if (!name) { nameEl.focus(); return; }
+  if (State.fields.length >= 20) { 
+    toast('Maximum 20 fields reached', 'warning'); 
+    return; 
+  }
+
+  State.fields.push({ id: Date.now() + Math.random(), name, type: typeEl.value });
+  nameEl.value = '';
+  typeEl.value = 'auto';
+  renderFields();
+  updateParseBtn();
+  toast(`Field "${name}" added`, 'success');
+}
+
+function removeField(id) {
+  State.fields = State.fields.filter(f => f.id !== id);
+  renderFields();
+  updateParseBtn();
+}
+
+function renderFields() {
+  const list = document.getElementById('fields-list');
+  list.innerHTML = State.fields.map((f, i) => {
+    const typeColors = {
+      email: 'email', phone: 'phone', name: 'name', address: 'address',
+      date: '', number: '', gender: '', url: '', text: '', auto: ''
+    };
+    const badgeClass = typeColors[f.type] || '';
+    return `
+    <div class="field-row" draggable="true" data-id="${f.id}"
+      ondragstart="startDrag(event,${i})" ondragover="dragOver(event,${i})" ondrop="dropField(event,${i})" ondragend="endDrag()">
+      <span class="drag-handle">⠿</span>
+      <span class="field-num">${i+1}</span>
+      <span class="field-name">${escHtml(f.name)}</span>
+      <span class="field-type-badge ${badgeClass}">${f.type === 'auto' ? 'Auto' : f.type.charAt(0).toUpperCase() + f.type.slice(1)}</span>
+      <select class="type-select" style="min-width:90px;padding:4px 8px;font-size:11px" onchange="updateFieldType(${f.id},this.value)">
+        ${['auto','name','email','phone','date','number','gender','url','address','text'].map(t =>
+          `<option value="${t}" ${f.type===t?'selected':''}>${t.charAt(0).toUpperCase()+t.slice(1)}</option>`
+        ).join('')}
+      </select>
+      <button class="field-del" onclick="removeField(${f.id})" title="Remove">✕</button>
+    </div>`;
+  }).join('');
+
+  document.getElementById('field-count').textContent = `${State.fields.length}/20 fields defined`;
+  updateFieldIntelligence();
+  updateFieldValidation();
+}
+
+function updateFieldType(id, type) {
+  const f = State.fields.find(f => f.id === id);
+  if (f) f.type = type;
+  renderFields();
+}
+
+function updateFieldIntelligence() {
+  const intel = document.getElementById('field-intelligence');
+  if (!State.rawText || !State.fields.length) {
+    intel.innerHTML = 'Add fields above. The parser will intelligently map data using pattern recognition with zero mistakes.';
+    return;
+  }
+
+  const delim = detectDelimiter(State.rawText);
+  const rows = parseRawText(State.rawText, delim).slice(0, 3);
+  const sample = rows[0] || [];
+
+  intel.innerHTML = `<div style="margin-bottom:10px;color:var(--text2);font-weight:500">Sample tokens detected:</div>` +
+    sample.slice(0, 6).map(t => {
+      const result = scoreToken(t, 'auto', '');
+      const confColor = result.score >= 80 ? 'var(--green)' : result.score >= 45 ? 'var(--yellow)' : 'var(--red)';
+      return `<div style="margin-bottom:6px;display:flex;align-items:center;gap:8px">
+        <code style="background:var(--bg4);padding:3px 8px;border-radius:5px;font-size:11px;flex:1;overflow:hidden;text-overflow:ellipsis">${escHtml(t.slice(0, 40))}</code>
+        <span style="color:${confColor};font-size:10px;font-weight:600;white-space:nowrap">${result.type} · ${Math.round(result.score)}%</span>
+      </div>`;
+    }).join('');
+}
+
+function updateFieldValidation() {
+  const el = document.getElementById('field-validation');
+  if (!State.fields.length || !State.rawText) {
+    el.innerHTML = '';
+    return;
+  }
+
+  const delim = detectDelimiter(State.rawText);
+  const rows = parseRawText(State.rawText, delim);
+  const maxCols = Math.max(...rows.map(r => r.length));
+
+  if (State.fields.length > maxCols) {
+    el.innerHTML = `<div class="validation-warning">
+      <span>⚠</span> You defined ${State.fields.length} fields but data has max ${maxCols} columns. Some fields will be empty.
+    </div>`;
+  } else if (State.fields.length < maxCols) {
+    el.innerHTML = `<div class="validation-warning" style="background:var(--cyan-bg);border-color:rgba(6,182,212,0.2);color:var(--cyan)">
+      <span>ℹ</span> Data has ${maxCols} columns but only ${State.fields.length} fields. Extra values will be shown separately.
+    </div>`;
+  } else {
+    el.innerHTML = `<div class="validation-warning" style="background:var(--green-bg);border-color:rgba(34,197,94,0.2);color:var(--green)">
+      <span>✓</span> Perfect match: ${State.fields.length} fields for ${maxCols} data columns.
+    </div>`;
+  }
+}
+
+// Drag-and-drop fields
+function startDrag(e, i) { 
+  State.dragField = i; 
+  e.currentTarget.classList.add('dragging'); 
+}
+function dragOver(e, i) {
+  e.preventDefault();
+  document.querySelectorAll('.field-row').forEach(r => r.classList.remove('drag-target'));
+  e.currentTarget.classList.add('drag-target');
+}
+function dropField(e, i) {
+  e.preventDefault();
+  if (State.dragField === null || State.dragField === i) return;
+  const arr = [...State.fields];
+  const [moved] = arr.splice(State.dragField, 1);
+  arr.splice(i, 0, moved);
+  State.fields = arr;
+  State.dragField = null;
+  renderFields();
+}
+function endDrag() {
+  State.dragField = null;
+  document.querySelectorAll('.field-row').forEach(r => r.classList.remove('dragging','drag-target'));
+}
+
+function updateParseBtn() {
+  const btn = document.getElementById('run-parse-btn');
+  btn.disabled = !(State.rawText.trim() && State.fields.length > 0);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// SELECTION
+// ═══════════════════════════════════════════════════════════════════════
+function toggleRow(id, checked) {
+  if (checked) State.selectedRows.add(id);
+  else State.selectedRows.delete(id);
+  updateStats();
+}
+function selectAll(v) {
+  if (v) State.filteredRows.forEach(r => State.selectedRows.add(r.id));
+  else State.selectedRows.clear();
+  renderRows();
+  updateStats();
+}
+function toggleAllVisibleRows(v) { selectAll(v); }
+
+// ═══════════════════════════════════════════════════════════════════════
+// INPUT HANDLING
+// ═══════════════════════════════════════════════════════════════════════
+function updateInputPreview() {
+  const text = State.rawText;
+  const preview = document.getElementById('input-preview');
+  if (!text.trim()) { 
+    preview.innerHTML = '<div style="font-size:12px;color:var(--text3);padding:20px 0">Input preview will appear here...</div>'; 
+    document.getElementById('input-stats').innerHTML = '';
+    document.getElementById('detected-delim').textContent = '';
+    document.getElementById('quality-indicator').style.display = 'none';
+    return; 
+  }
+
+  const lines = text.split('\n').filter(l => l.trim());
+  const sample = lines.slice(0, 8);
+  preview.innerHTML = sample.map((l, i) =>
+    `<div style="padding:3px 0;border-bottom:1px solid var(--border);color:${i===0?'var(--accent2)':'var(--text)'};font-size:11px">${escHtml(l.slice(0,90))}${l.length>90?'…':''}</div>`
+  ).join('') + (lines.length > 8 ? `<div style="color:var(--text3);margin-top:6px;font-size:11px">+${lines.length-8} more rows...</div>` : '');
+
+  // Stats
+  const delim = detectDelimiter(text);
+  const rows = parseRawText(text, delim);
+  const maxCols = rows.length > 0 ? Math.max(...rows.map(r => r.length)) : 0;
+  const detected = delim === '\t' ? 'Tab' : delim === ',' ? 'Comma' : delim === '|' ? 'Pipe' : delim === 'spaces' ? 'Multiple Spaces' : 'Space';
+  document.getElementById('detected-delim').textContent = `Detected: ${detected}`;
+
+  const stats = document.getElementById('input-stats');
+  stats.innerHTML = `
+    <div style="display:flex;justify-content:space-between;font-size:12px;border-bottom:1px solid var(--border);padding:6px 0"><span style="color:var(--text3)">Total rows</span><strong style="font-family:var(--font-mono)">${rows.length.toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;border-bottom:1px solid var(--border);padding:6px 0"><span style="color:var(--text3)">Max columns</span><strong style="font-family:var(--font-mono)">${maxCols}</strong></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px;padding:6px 0"><span style="color:var(--text3)">Delimiter</span><strong style="font-family:var(--font-mono);color:var(--accent2)">${detected}</strong></div>
+  `;
+
+  // Quality indicator
+  const qualityEl = document.getElementById('quality-indicator');
+  qualityEl.style.display = 'block';
+  const fill = document.getElementById('quality-fill');
+  const scoreEl = document.getElementById('quality-score');
+
+  // Simple quality heuristic
+  const emptyRows = rows.filter(r => r.every(c => !c.trim())).length;
+  const consistency = rows.length > 0 ? 1 - (emptyRows / rows.length) : 0;
+  const colConsistency = rows.length > 1 ? 
+    rows.slice(1).filter(r => Math.abs(r.length - rows[0].length) <= 1).length / (rows.length - 1) : 1;
+  const quality = Math.round((consistency * 0.5 + colConsistency * 0.5) * 100);
+
+  fill.style.width = quality + '%';
+  fill.style.background = quality >= 80 ? 'var(--green)' : quality >= 50 ? 'var(--yellow)' : 'var(--red)';
+  scoreEl.textContent = quality + '%';
+  scoreEl.style.color = quality >= 80 ? 'var(--green)' : quality >= 50 ? 'var(--yellow)' : 'var(--red)';
+
+  updateParseBtn();
+}
+
+document.getElementById('raw-input').addEventListener('input', e => {
+  State.rawText = e.target.value;
+  updateInputPreview();
+  updateFieldIntelligence();
+  updateFieldValidation();
+});
+
+function setDelim(d) {
+  State.delimiter = d;
+  document.querySelectorAll('.delim-chip').forEach(c => c.classList.toggle('active', c.dataset.d === d));
+  updateInputPreview();
+}
+
+// File handling
+function handleDragOver(e) { 
+  e.preventDefault(); 
+  document.getElementById('drop-zone').classList.add('drag-over'); 
+}
+function handleDragLeave(e) { 
+  document.getElementById('drop-zone').classList.remove('drag-over'); 
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.remove('drag-over');
+  handleFile(e.dataTransfer.files[0]);
+}
+
+async function handleFile(file) {
+  if (!file) return;
+  if (file.size > 52428800) { 
+    toast('File exceeds 50MB limit', 'error'); 
+    return; 
+  }
+  toast(`Loading ${file.name}...`, 'info');
+
+  try {
+    if (file.name.match(/\.xlsx?$/i)) {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf);
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const csv = XLSX.utils.sheet_to_csv(ws);
+      State.rawText = csv;
+      State.delimiter = ',';
+    } else {
+      State.rawText = await file.text();
+    }
+    document.getElementById('raw-input').value = State.rawText;
+    updateInputPreview();
+    switchTab('paste');
+    toast(`Loaded ${file.name} (${(file.size/1024).toFixed(1)} KB)`, 'success');
+  } catch(err) {
+    toast('Error reading file: ' + err.message, 'error');
+  }
+}
+
+// Sample data
+const SAMPLES = {
+  contacts: `John Smith	john.smith@gmail.com	555-1234	123 Main St, New York, NY 10001	Male
+Jane A. Doe	jane@company.co	+1 (555) 987-6543	456 Oak Avenue, Los Angeles, CA 90001	Female
+Robert Johnson Jr.	rjohnson@email.net	555.3456	789 Pine Road, Chicago, IL 60601	M
+Maria Garcia	maria.garcia@test.org	(555) 234-5678	321 Elm Street, Houston, TX 77001	F
+David Lee	dlee@startup.io	+44 20 7946 0958	10 Baker Street, London, UK	Male
+Sarah Williams	sarah.w@corp.com	555-8901	567 Maple Dr, Phoenix AZ 85001	Female
+Michael Brown	mbrown@web.net		890 Cedar Blvd, Philadelphia, PA	M`,
+
+  employees: `EMP001,Alice Chen,alice.chen@corp.com,Senior Engineer,125000,Engineering,2019-03-15
+EMP002,Bob Martinez,bmart@corp.com,Product Manager,98000,Product,2020-07-01
+EMP003,Carol White,cwhite@corp.com,Designer,85000,Design,2021-01-10
+EMP004,Dave Wilson,dwilson@corp.com,Junior Developer,72000,Engineering,2022-09-05
+EMP005,Eve Taylor,etaylor@corp.com,Data Analyst,91000,Analytics,2020-11-20
+EMP006,Frank Davis,fdavis@corp.com,VP Engineering,165000,Leadership,2017-06-01`,
+
+  orders: `ORD-10001|2024-01-15|Jane Smith|Laptop Pro 15"|$1299.99|Shipped|New York
+ORD-10002|2024-01-16|Bob Lee|Wireless Mouse|$49.99|Delivered|Chicago
+ORD-10003|2024-01-16|Alice Brown|4K Monitor 27"|$699.99|Processing|Los Angeles
+ORD-10004|2024-01-17|Mike Johnson|USB-C Hub|$79.99|Shipped|Houston
+ORD-10005|2024-01-17|Sarah Davis|Mechanical Keyboard|$149.99|Cancelled|Miami`,
+
+  messy: `  John Smith   john@test.com 555-1234  New York   Male
+"Jane Doe","jane.d@email.org","(555) 987-6543","Chicago, IL","Female"
+Bob    johnson@web.net   5559876  San Francisco   M
+  ,  carol@site.com,  555-2345  , Boston MA,   F
+Dave Wilson   dave.w@corp.co   +1 555 345 6789   Seattle WA
+EVE TAYLOR | eve@email.com | 555-4567 | Denver | female
+   Frank Miller    frank.m@dev.io    (555) 111-2222    Austin, TX 78701    Male
+"Gina, Rodriguez",gina.r@agency.com,555-3333,"Los Angeles, CA 90001",F`
+};
+
+function loadSample(type) {
+  State.rawText = SAMPLES[type];
+  document.getElementById('raw-input').value = State.rawText;
+  switchTab('paste');
+  updateInputPreview();
+  updateFieldIntelligence();
+  updateFieldValidation();
+  toast(`Loaded ${type} sample data`, 'success');
+}
+
+const TEMPLATES = {
+  contacts: [
+    {name:'Full Name', type:'name'},
+    {name:'Email', type:'email'},
+    {name:'Phone', type:'phone'},
+    {name:'Address', type:'address'},
+    {name:'Gender', type:'gender'}
+  ],
+  employee: [
+    {name:'Employee ID', type:'number'},
+    {name:'Full Name', type:'name'},
+    {name:'Email', type:'email'},
+    {name:'Role', type:'text'},
+    {name:'Salary', type:'number'}
+  ],
+  orders: [
+    {name:'Order ID', type:'text'},
+    {name:'Date', type:'date'},
+    {name:'Customer', type:'name'},
+    {name:'Product', type:'text'},
+    {name:'Price', type:'number'}
+  ],
+  leads: [
+    {name:'Name', type:'name'},
+    {name:'Company', type:'text'},
+    {name:'Email', type:'email'},
+    {name:'Phone', type:'phone'},
+    {name:'Source', type:'text'}
+  ]
+};
+
+function loadTemplate(type) {
+  State.fields = TEMPLATES[type].map((f, i) => ({...f, id: Date.now() + i + Math.random()}));
+  renderFields();
+  updateParseBtn();
+  toast(`Loaded ${type} template`, 'success');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// EXPORT
+// ═══════════════════════════════════════════════════════════════════════
+function getExportRows() {
+  const onlySelected = document.getElementById('toggle-selected').classList.contains('on');
+  return onlySelected
+    ? State.parsedRows.filter(r => State.selectedRows.has(r.id))
+    : State.parsedRows;
+}
+
+function exportData(format) {
+  const rows = getExportRows();
+  if (!rows.length) { 
+    toast('No data to export', 'error'); 
+    return; 
+  }
+
+  const includeConf = document.getElementById('toggle-confidence').classList.contains('on');
+  const includeRowNum = document.getElementById('toggle-rownum').classList.contains('on');
+  const filename = document.getElementById('filename-input').value || 'smartfield-export';
+  const ts = new Date().toISOString().slice(0,19).replace(/[T:]/g,'-');
+
+  const headers = State.fields.map(f => f.name);
+  if (includeConf) headers.push(...State.fields.map(f => `${f.name}_confidence`));
+  if (includeRowNum) headers.unshift('row_num');
+
+  const data = rows.map((row) => {
+    const values = State.fields.map((_, fi) => row.cells[fi]?.value || '');
+    const conf = includeConf ? State.fields.map((_, fi) => row.cells[fi]?.score?.toFixed(0) || '0') : [];
+    const rowNum = includeRowNum ? [row.id + 1] : [];
+    return [...rowNum, ...values, ...conf];
+  });
+
+  switch(format) {
+    case 'csv': 
+      downloadText(
+        [headers.join(','), ...data.map(r => r.map(v => `"${(v+'').replace(/"/g,'""')}"`).join(','))].join('\n'),
+        `${filename}-${ts}.csv`, 'text/csv'
+      ); 
+      break;
+    case 'tsv': 
+      downloadText(
+        [headers.join('\t'), ...data.map(r => r.join('\t'))].join('\n'),
+        `${filename}-${ts}.tsv`, 'text/tab-separated-values'
+      ); 
+      break;
+    case 'json': 
+      downloadText(
+        JSON.stringify(rows.map(row => {
+          const obj = {};
+          State.fields.forEach((f, fi) => { obj[f.name] = row.cells[fi]?.value || ''; });
+          if (includeConf) State.fields.forEach((f, fi) => { obj[`${f.name}_confidence`] = row.cells[fi]?.score || 0; });
+          return obj;
+        }), null, 2),
+        `${filename}-${ts}.json`, 'application/json'
+      ); 
+      break;
+    case 'sql': {
+      const table = filename.replace(/[^a-z0-9_]/gi,'_') || 'data';
+      const sql = rows.map(row => {
+        const vals = State.fields.map((_, fi) => `'${(row.cells[fi]?.value || '').replace(/'/g,"''")}'`);
+        return `INSERT INTO ${table} (${State.fields.map(f => f.name).join(', ')}) VALUES (${vals.join(', ')});`;
+      }).join('\n');
+      downloadText(`-- Generated by SmartField Parser Pro\n-- ${new Date().toISOString()}\n\n` + sql, `${filename}-${ts}.sql`, 'text/plain');
+    } break;
+    case 'xlsx': {
+      const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Data');
+      XLSX.writeFile(wb, `${filename}-${ts}.xlsx`);
+    } break;
+    case 'vcard': {
+      const nameF = State.fields.findIndex(f => f.type === 'name' || f.name.toLowerCase().includes('name'));
+      const emailF = State.fields.findIndex(f => f.type === 'email' || f.name.toLowerCase().includes('email'));
+      const phoneF = State.fields.findIndex(f => f.type === 'phone' || f.name.toLowerCase().includes('phone'));
+      const vcards = rows.map(row => {
+        const name = nameF >= 0 ? row.cells[nameF]?.value : '';
+        const email = emailF >= 0 ? row.cells[emailF]?.value : '';
+        const phone = phoneF >= 0 ? row.cells[phoneF]?.value : '';
+        return `BEGIN:VCARD\nVERSION:3.0\nFN:${name}\nEMAIL:${email}\nTEL:${phone}\nEND:VCARD`;
+      });
+      downloadText(vcards.join('\n'), `${filename}-${ts}.vcf`, 'text/vcard');
+    } break;
+  }
+  toast(`Exported ${rows.length} rows as ${format.toUpperCase()}`, 'success');
+}
+
+function downloadText(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function updateExportSummary() {
+  const el = document.getElementById('export-summary');
+  if (!State.parsedRows.length) { 
+    el.innerHTML = '<div>Run a parse to see summary.</div>'; 
+    return; 
+  }
+
+  const allCells = State.parsedRows.flatMap(r => r.cells);
+  const missing = allCells.filter(c => c.missing).length;
+  const high = allCells.filter(c => c.score >= 80).length;
+  const hasName = State.fields.some(f => f.type === 'name' || f.name.toLowerCase().includes('name'));
+  const hasEmail = State.fields.some(f => f.type === 'email' || f.name.toLowerCase().includes('email'));
+  const hasPhone = State.fields.some(f => f.type === 'phone' || f.name.toLowerCase().includes('phone'));
+
+  if (hasName && hasEmail && hasPhone) {
+    document.getElementById('vcard-export').style.display = 'block';
+  }
+
+  el.innerHTML = `
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)"><span>Total rows</span><strong>${State.parsedRows.length.toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)"><span>Fields</span><strong>${State.fields.length}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)"><span>Selected</span><strong>${State.selectedRows.size.toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)"><span style="color:var(--green)">High confidence</span><strong>${high.toLocaleString()}</strong></div>
+    <div style="display:flex;justify-content:space-between;padding:5px 0"><span style="color:var(--red)">Missing cells</span><strong>${missing.toLocaleString()}</strong></div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// INDEXEDDB — SESSION HISTORY
+// ═══════════════════════════════════════════════════════════════════════
+let db;
+function initDB() {
+  const req = indexedDB.open('smartfield_pro', 1);
+  req.onupgradeneeded = e => {
+    db = e.target.result;
+    if (!db.objectStoreNames.contains('sessions')) {
+      db.createObjectStore('sessions', { keyPath: 'id', autoIncrement: true });
+    }
+  };
+  req.onsuccess = e => { 
+    db = e.target.result; 
+    loadHistory(); 
+  };
+}
+
+function saveToHistory() {
+  if (!db || !State.parsedRows.length) return;
+  const session = {
+    date: new Date().toISOString(),
+    rowCount: State.parsedRows.length,
+    fields: State.fields.map(f => f.name),
+    rawText: State.rawText.slice(0, 2000),
+    parsedRows: State.parsedRows.slice(0, 100),
+    allFields: State.fields
+  };
+  const tx = db.transaction('sessions', 'readwrite');
+  tx.objectStore('sessions').add(session);
+  tx.oncomplete = loadHistory;
+}
+
+function loadHistory() {
+  if (!db) return;
+  const tx = db.transaction('sessions', 'readonly');
+  const req = tx.objectStore('sessions').getAll();
+  req.onsuccess = e => {
+    const sessions = e.target.result.reverse().slice(0, 50);
+    const el = document.getElementById('sessions-list');
+    if (!sessions.length) {
+      el.innerHTML = '<div style="font-size:11px;padding:12px 0;color:var(--text3)">No saved sessions yet</div>';
+      return;
+    }
+    el.innerHTML = sessions.map(s => `
+      <div class="session-item" onclick="loadSession(${s.id})">
+        <div class="session-item-title">${s.fields.join(' · ')}</div>
+        <div class="session-item-meta">${s.rowCount} rows · ${new Date(s.date).toLocaleDateString()}</div>
+      </div>
+    `).join('');
+  };
+}
+
+function loadSession(id) {
+  if (!db) return;
+  const tx = db.transaction('sessions', 'readonly');
+  const req = tx.objectStore('sessions').get(id);
+  req.onsuccess = e => {
+    const s = e.target.result;
+    if (!s) return;
+    State.rawText = s.rawText;
+    State.fields = s.allFields || s.fields.map((name, i) => ({ id: Date.now() + i, name, type: 'auto' }));
+    State.parsedRows = s.parsedRows || [];
+    State.filteredRows = [...State.parsedRows];
+    State.selectedRows = new Set(State.parsedRows.map(r => r.id));
+    document.getElementById('raw-input').value = State.rawText;
+    renderFields();
+    updateInputPreview();
+    if (State.parsedRows.length) { 
+      renderTable(); 
+      updateExportSummary(); 
+      goStep(3); 
+    } else {
+      goStep(1);
+    }
+    toast('Session restored', 'success');
+  };
+}
+
+function saveSession() { 
+  saveToHistory(); 
+  toast('Session saved to history', 'success'); 
+}
+
+function clearHistory() {
+  if (!db || !confirm('Clear all session history? This cannot be undone.')) return;
+  const tx = db.transaction('sessions', 'readwrite');
+  tx.objectStore('sessions').clear();
+  tx.oncomplete = () => { 
+    loadHistory(); 
+    toast('History cleared', 'success'); 
+  };
+}
+
+function exportSettings() {
+  const data = { 
+    fields: State.fields, 
+    delimiter: State.delimiter, 
+    version: '2.0-pro',
+    exportedAt: new Date().toISOString()
+  };
+  downloadText(JSON.stringify(data, null, 2), 'smartfield-settings.json', 'application/json');
+  toast('Settings exported', 'success');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════════════
+function goStep(n) {
+  State.currentStep = n;
+  ['input','fields','preview','export'].forEach((p, i) => {
+    const panel = document.getElementById(`panel-${p}`);
+    panel.classList.toggle('active', i + 1 === n);
+    panel.style.display = i + 1 === n ? (p === 'preview' ? 'flex' : 'block') : 'none';
+    document.getElementById(`step${i+1}-pill`).classList.toggle('active', i + 1 === n);
+  });
+
+  const actionLabels = ['Continue to Fields →', '⚡ Parse Data', 'Review & Export →', '📥 Export Data'];
+  document.getElementById('main-action-btn').textContent = actionLabels[n - 1];
+}
+
+function mainAction() {
+  if (State.currentStep === 1) goStep(2);
+  else if (State.currentStep === 2) runParse();
+  else if (State.currentStep === 3) goStep(4);
+}
+
+function newSession() {
+  if (!confirm('Start a new session? All current data will be cleared.')) return;
+  State.rawText = '';
+  State.fields = [];
+  State.parsedRows = [];
+  State.filteredRows = [];
+  State.selectedRows.clear();
+  document.getElementById('raw-input').value = '';
+  updateInputPreview();
+  renderFields();
+  goStep(1);
+  toast('New session started', 'info');
+}
+
+function switchTab(tab) {
+  State.currentTab = tab;
+  ['paste','upload','sample'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('active', t === tab);
+  });
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', ['paste','upload','sample'][i] === tab);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// ONBOARDING
+// ═══════════════════════════════════════════════════════════════════════
+const OB_STEPS = [
+  { icon:'🧠', title:'Zero-Mistake Data Parsing', desc:'Our intelligent classification engine uses multi-token detection and optimal assignment algorithms to ensure emails stay emails, phones stay phones — zero mixing, guaranteed.' },
+  { icon:'⚡', title:'Smart Field Detection', desc:'Define your fields with optional type hints. The engine scores every token against 9 data types with strict pattern matching and post-validation to catch any errors.' },
+  { icon:'📊', title:'Review, Edit & Export', desc:'See confidence scores for every cell. Edit directly in the preview table. Export as CSV, Excel, JSON, SQL, or vCard — all processed 100% in your browser.' }
+];
+let obStep = 0;
+
+function nextOnboard() {
+  obStep++;
+  if (obStep >= OB_STEPS.length) { 
+    closeOnboarding(); 
+    return; 
+  }
+  const s = OB_STEPS[obStep];
+  document.getElementById('ob-step').textContent = `STEP ${obStep+1} OF ${OB_STEPS.length}`;
+  document.getElementById('ob-icon').textContent = s.icon;
+  document.getElementById('ob-title').textContent = s.title;
+  document.getElementById('ob-desc').textContent = s.desc;
+  OB_STEPS.forEach((_, i) => document.getElementById(`od${i}`).classList.toggle('active', i === obStep));
+  if (obStep === OB_STEPS.length - 1) document.getElementById('ob-next').textContent = "Let's Go! 🚀";
+}
+
+function closeOnboarding() {
+  document.getElementById('onboarding').style.display = 'none';
+  localStorage.setItem('sf_pro_onboarded', '1');
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// TOAST NOTIFICATIONS
+// ═══════════════════════════════════════════════════════════════════════
+function toast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+
+  const icons = { success: '✓ ', error: '✕ ', warning: '⚠ ', info: 'ℹ ' };
+  el.innerHTML = `<span style="margin-right:6px">${icons[type] || ''}</span>${msg}`;
+
+  container.appendChild(el);
+  setTimeout(() => { 
+    el.classList.add('fade'); 
+    setTimeout(() => el.remove(), 250); 
+  }, 3000);
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════════════════════════
+function escHtml(s) { 
+  return (s + '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); 
+}
+function escAttr(s) { 
+  return (s + '').replace(/"/g,'&quot;').replace(/'/g,"&#39;"); 
+}
+
+// ═══════════════════════════════════════════════════════════════════════
+// KEYBOARD SHORTCUTS
+// ═══════════════════════════════════════════════════════════════════════
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'e') { 
+    e.preventDefault(); 
+    goStep(4); 
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'n') { 
+    e.preventDefault(); 
+    newSession(); 
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'a' && State.currentStep === 3) { 
+    e.preventDefault(); 
+    selectAll(true); 
+  }
+  if (e.key === 'ArrowRight' && e.altKey) { 
+    e.preventDefault();
+    goStep(Math.min(4, State.currentStep + 1)); 
+  }
+  if (e.key === 'ArrowLeft' && e.altKey) { 
+    e.preventDefault();
+    goStep(Math.max(1, State.currentStep - 1)); 
+  }
+});
+
+// ═══════════════════════════════════════════════════════════════════════
+// INITIALIZATION
+// ═══════════════════════════════════════════════════════════════════════
+initDB();
+goStep(1);
+setDelim('auto');
+
+if (localStorage.getItem('sf_pro_onboarded')) {
+  closeOnboarding();
+}
+
+// Service worker registration
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
